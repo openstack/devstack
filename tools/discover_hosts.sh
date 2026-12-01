@@ -16,5 +16,11 @@
 # (API) node in a multi-node setup.
 
 if [[ -x $(which nova-manage) ]]; then
-    nova-manage cell_v2 discover_hosts --verbose
+    # Discover by nova-compute service rather than by unmapped compute
+    # node. With ironic, compute node records follow the ironic nodes
+    # as they are rebalanced between nova-compute services, so a
+    # service can end up owning only already-mapped compute nodes and
+    # never get a host mapping. For drivers with one compute node per
+    # service the result is the same either way.
+    nova-manage cell_v2 discover_hosts --verbose --by-service
 fi
